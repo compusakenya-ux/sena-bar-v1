@@ -9,6 +9,7 @@ import com.poughkeepsie.senabarpos.data.CartLine
 import com.poughkeepsie.senabarpos.data.FacilityEntity
 import com.poughkeepsie.senabarpos.data.KenyanBarSeedData
 import com.poughkeepsie.senabarpos.data.MenuItemEntity
+import com.poughkeepsie.senabarpos.data.NetworkMonitor
 import com.poughkeepsie.senabarpos.data.OpenTab
 import com.poughkeepsie.senabarpos.data.PaymentMethod
 import com.poughkeepsie.senabarpos.data.PosDatabase
@@ -26,7 +27,11 @@ import kotlinx.coroutines.launch
 
 class PosViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = PosDatabase.getInstance(application).posDao()
+    private val networkMonitor = NetworkMonitor(application)
     private val syncManager = GoogleSheetsSyncManager()
+
+    val isNetworkAvailable: StateFlow<Boolean> = networkMonitor.observeOnlineStatus()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, networkMonitor.isCurrentlyOnline())
 
     val facility: StateFlow<FacilityEntity> = dao.observeFacility()
         .map { it ?: FacilityEntity() }
@@ -44,7 +49,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentUser = MutableStateFlow<StaffEntity?>(null)
     val currentUser: StateFlow<StaffEntity?> = _currentUser.asStateFlow()
 
-    private val _mode = MutableStateFlow(AppMode.OFFLINE)
+    private val _mode = MutableStateFlow(
+        if (networkMonitor.isCurrentlyOnline()) AppMode.ONLINE else AppMode.OFFLINE
+    )
     val mode: StateFlow<AppMode> = _mode.asStateFlow()
 
     private val _activeSection = MutableStateFlow(AppSection.POS)
@@ -62,7 +69,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()
 
-    // Google OAuth token kept strictly in memory
+    // Google OAuth token kept strictly in memory (NO Firebase, NO disk storage)
     private val _googleAccountEmail = MutableStateFlow<String?>(null)
     val googleAccountEmail: StateFlow<String?> = _googleAccountEmail.asStateFlow()
 
@@ -86,10 +93,40 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                 dao.upsertTransactionsAll(KenyanBarSeedData.seedTransactions())
             }
         }
+        viewModelScope.launch {
+            isNetworkAvailable.collect { online ->
+                if (!online && _mode.value == AppMode.ONLINE) {
+                    _mode.value = AppMode.OFFLINE
+                    postNotice("Internet lost — switched to Offline Mode. Sales continue saving locally.")
+                }
+            }
+        }
     }
 
     fun setMode(newMode: AppMode) {
+        if (newMode == AppMode.ONLINE && !isNetworkAvailable.value) {
+            postNotice("No device internet detected — staying in Offline Mode until connectivity returns.")
+            _mode.value = AppMode.OFFLINE
+            return
+        }
         _mode.value = newMode
+    }
+
+    fun linkExistingSpreadsheet(rawInput: String) {
+        val trimmed = rawInput.trim()
+        if (trimmed.isEmpty()) return
+        val extractedId = Regex("/spreadsheets/d/([a-zA-Z0-9-_]+)")
+            .find(trimmed)?.groupValues?.getOrNull(1) ?: trimmed
+        val url = "https://docs.google.com/spreadsheets/d/$extractedId/edit"
+        viewModelScope.launch {
+            dao.saveFacility(
+                facility.value.copy(
+                    spreadsheetId = extractedId,
+                    spreadsheetUrl = url
+                )
+            )
+            postNotice("Linked Google Sheet ID $extractedId.")
+        }
     }
 
     fun selectSection(section: AppSection) {

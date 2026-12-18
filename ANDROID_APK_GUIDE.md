@@ -1,33 +1,21 @@
-# Native Android App & APK Guide — Sena-Bar POS
+# Sena-Bar POS V1.1 — Native Android Gradle SDK & APK Guide
 
-A complete **native Android application** (Kotlin + Jetpack Compose + Material 3 + Room SQLite Offline Database + Google Drive/Sheets Sync + Native Android `PdfDocument` & Excel CSV Export) lives in `/android-app/`. This is a true native Android codebase, **not** a PWA or WebView wrapper.
+This repository contains the complete **native Android Kotlin + Jetpack Compose + Room SQLite** project for **Sena-Bar POS V1.1** under `/android-app` (NO Firebase integration and NOT a PWA).
 
----
+## 1. Download the Gradle SDK Directly From the App Page
+Click **Download V1.1 SDK** on the Sena-Bar POS page to download `Sena-Bar-POS-V1.1-Android-Gradle-SDK.zip` directly to your device.
 
-## Option 1: Automatic Downloadable `.apk` via GitHub Actions (No Android Studio Required)
+## 2. Build the `.apk` with Gradle
+- **Android Studio**: Unzip `Sena-Bar-POS-V1.1-Android-Gradle-SDK.zip`, open the folder in Android Studio (JDK 17 / Android SDK 35), and choose **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+- **Gradle CLI**:
+  ```bash
+  cd android-app
+  gradle testDebugUnitTest assembleDebug --no-daemon
+  ```
+  The APK is output at `android-app/app/build/outputs/apk/debug/app-debug.apk`.
 
-1. Push this project to your GitHub repository: `compusakenya-ux/sena-bar-pos`.
-2. Open **https://github.com/compusakenya-ux/sena-bar-pos/actions**.
-3. Click the **Build Native Android APK (Sena-Bar POS)** workflow run (it starts automatically on every push to `main`, or click **Run workflow**).
-4. Under **Artifacts**, download **`Sena-Bar-POS-Android-APK`** and unzip **`Sena-Bar-POS-Android.apk`**.
-5. Copy `Sena-Bar-POS-Android.apk` to your Android phone/tablet and tap to install (enable *Install unknown apps* if prompted).
-
----
-
-## Option 2: Compile Locally in Android Studio
-
-1. Open the `/android-app` folder in **Android Studio** (Ladybug or newer, JDK 17).
-2. Let Gradle sync dependencies.
-3. Choose **Build → Build Bundle(s) / APK(s) → Build APK(s)** (or run `gradle assembleDebug` inside `android-app/`).
-4. Install `android-app/app/build/outputs/apk/debug/app-debug.apk` onto your Android device.
+## 3. Automatic Cloud APK Build via GitHub Actions
+Push this repository to `compusakenya-ux/sena-bar-pos`. The included `.github/workflows/build-android-apk.yml` automatically compiles and attaches `Sena-Bar-POS-V1.1-Android.apk` under GitHub Actions artifacts.
 
 ---
-
-### Native Android Features Included
-- **Offline-First Room SQLite DB** (`sena_bar_pos_offline.db`) with Kenyan bar catalog (Local Beers, Spirits & Tots, Wines & Ciders, Soft Drinks, Nyama Choma)
-- **M-Pesa & Cash ONLY** in **KES** with strictly **KES 0 (No Taxes Billed)**
-- **3-Layer RBAC PIN Login**: Admin/Manager (`1111`), Supervisor (`2222`), Waiter (`3333` / `4444`)
-- **Facility Header Setup** (Name, Telephone, Address, M-Pesa Till, Assigned Google Drive Emails)
-- **Native Google Sign-In + Google Drive/Sheets REST Sync** (`drive.file` + `spreadsheets`) with write confirmation dialog
-- **Native Android PDF (`PdfDocument`) & Excel/CSV Export** via Android Share Sheet (`FileProvider`)
-- **Persistent Footer**: `Made by Poughkeepsie Limited`
+*Made by Poughkeepsie Limited*

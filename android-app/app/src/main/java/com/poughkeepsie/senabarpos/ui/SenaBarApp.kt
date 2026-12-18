@@ -163,13 +163,13 @@ private fun PinLoginScreen(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "Sena-Bar POS",
+                            text = "Sena-Bar POS V1.1",
                             color = Color.White,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Kenyan Bar POS · KES · No Taxes Billed",
+                            text = "Native Android · KES · No Taxes Billed · No Firebase",
                             color = Color(0xFFA8A29E),
                             fontSize = 12.sp
                         )
@@ -244,6 +244,47 @@ private fun PinLoginScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    // Touch-friendly 3x4 Bar Terminal PIN Keypad
+                    val keypadRows = listOf(
+                        listOf("1", "2", "3"),
+                        listOf("4", "5", "6"),
+                        listOf("7", "8", "9"),
+                        listOf("CLR", "0", "DEL")
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        keypadRows.forEach { rowKeys ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                rowKeys.forEach { key ->
+                                    OutlinedButton(
+                                        onClick = {
+                                            errorMsg = null
+                                            when (key) {
+                                                "CLR" -> pin = ""
+                                                "DEL" -> if (pin.isNotEmpty()) pin = pin.dropLast(1)
+                                                else -> if (pin.length < 4) pin += key
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(8.dp),
+                                        border = BorderStroke(1.dp, SenaBorder),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp)
+                                    ) {
+                                        Text(
+                                            text = key,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF181614)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     if (errorMsg != null) {
                         Text(errorMsg!!, color = Color(0xFFB91C1C), fontSize = 12.sp)
@@ -913,6 +954,44 @@ private fun AnalyticsSection(viewModel: PosViewModel, currentUser: StaffEntity) 
         MetricCard("Total Revenue (No Tax Billed)", PosLogic.formatKES(summary.totalRevenueKES), "${summary.completedCount} orders · Avg ${PosLogic.formatKES(summary.averageTicketKES)}")
         MetricCard("M-Pesa Collections", PosLogic.formatKES(summary.mpesaRevenueKES), "${summary.mpesaSharePct}% of total revenue")
         MetricCard("Cash Collections (KES)", PosLogic.formatKES(summary.cashRevenueKES), "${summary.cashSharePct}% of total revenue")
+        // Visual Payment Split Bar (M-Pesa vs Cash only)
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, SenaBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Payment Channel Split (M-Pesa vs Cash)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(14.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(Color(0xFFF3F0EB))
+                ) {
+                    if (summary.mpesaSharePct > 0) {
+                        Box(
+                            modifier = Modifier
+                                .weight(summary.mpesaSharePct.toFloat())
+                                .fillMaxSize()
+                                .background(MpesaGreen)
+                        )
+                    }
+                    if (summary.cashSharePct > 0) {
+                        Box(
+                            modifier = Modifier
+                                .weight(summary.cashSharePct.toFloat())
+                                .fillMaxSize()
+                                .background(SenaOrange)
+                        )
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("M-Pesa: ${summary.mpesaSharePct}%", fontSize = 12.sp, color = MpesaGreen, fontWeight = FontWeight.Medium)
+                    Text("Cash: ${summary.cashSharePct}%", fontSize = 12.sp, color = SenaOrange, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
         MetricCard("Units Sold & Voids", "${summary.totalUnitsSold} units", "${summary.voidedCount} voided orders excluded from net revenue")
     }
 }
@@ -941,10 +1020,12 @@ private fun SyncSection(
     val facility by viewModel.facility.collectAsState()
     val txs by viewModel.transactions.collectAsState()
     val mode by viewModel.mode.collectAsState()
+    val networkOnline by viewModel.isNetworkAvailable.collectAsState()
     val googleEmail by viewModel.googleAccountEmail.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
     var confirmSync by remember { mutableStateOf(false) }
     var shareEmails by remember { mutableStateOf(true) }
+    var sheetLinkInput by remember(facility.spreadsheetId) { mutableStateOf(facility.spreadsheetId) }
 
     val queued = txs.count { !it.syncedToSheet }
 
@@ -957,30 +1038,54 @@ private fun SyncSection(
     ) {
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, SenaBorder)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Offline / Online Google Drive & Sheets Sync", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Mode: ${mode.label} · $queued unsynced local orders", fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                Text("Google Drive & Sheets Sync (Direct OAuth · No Firebase)", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    "Mode: ${mode.label} · Device Network: ${if (networkOnline) "Connected" else "Offline"} · $queued queued",
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace
+                )
                 Text("Assigned Emails: ${facility.assignedEmailsCsv.ifBlank { "None" }}", fontSize = 12.sp, color = MutedInk)
+                if (facility.spreadsheetId.isNotBlank()) {
+                    Text("Target Sheet ID: ${facility.spreadsheetId}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MpesaGreen)
+                }
+
+                HorizontalDivider()
+
+                OutlinedTextField(
+                    value = sheetLinkInput,
+                    onValueChange = { sheetLinkInput = it },
+                    label = { Text("Optional: Link Existing Google Sheet URL or ID") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = { viewModel.linkExistingSpreadsheet(sheetLinkInput) },
+                    enabled = sheetLinkInput.isNotBlank()
+                ) {
+                    Text("Link Target Sheet", fontSize = 12.sp)
+                }
 
                 HorizontalDivider()
 
                 if (googleEmail == null) {
                     Text(
-                        "Connect your Google account to create or update the Sena-Bar POS Google Sheet and share it with assigned emails.",
+                        "Connect your Google account directly via Google Identity OAuth (no Firebase) to create or update the Sena-Bar POS V1.1 Google Sheet and share with assigned emails.",
                         fontSize = 12.sp,
                         color = MutedInk
                     )
                     Button(
                         onClick = onLaunchGoogleSignIn,
+                        enabled = networkOnline,
                         colors = ButtonDefaults.buttonColors(containerColor = SenaCharcoal)
                     ) {
-                        Text("Sign in with Google")
+                        Text(if (networkOnline) "Sign in with Google" else "Reconnect Internet to Sign In")
                     }
                 } else {
                     Text("Connected: $googleEmail", color = MpesaGreen, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = { confirmSync = true },
-                            enabled = mode == AppMode.ONLINE && !isSyncing,
+                            enabled = mode == AppMode.ONLINE && networkOnline && !isSyncing,
                             colors = ButtonDefaults.buttonColors(containerColor = SenaOrange)
                         ) {
                             Text(if (isSyncing) "Syncing..." else "Sync to Google Sheets")

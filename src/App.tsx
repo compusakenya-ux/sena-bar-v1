@@ -20,7 +20,7 @@ import { InventoryView } from './components/InventoryView';
 import { LoginScreen } from './components/LoginScreen';
 import { OrdersLedgerView } from './components/OrdersLedgerView';
 import { PosTerminal } from './components/PosTerminal';
-import { PWAInstallButton } from './components/PWAInstallButton';
+import { AndroidSdkDownloadButton } from './components/AndroidSdkDownloadButton';
 import { ReceiptModal } from './components/ReceiptModal';
 import { SetupView } from './components/SetupView';
 import {
@@ -429,7 +429,7 @@ export default function App() {
           )}
           <div className="min-w-0">
             <div className="font-display text-base font-bold text-white truncate">
-              Sena-Bar POS
+              Sena-Bar POS V1.1
             </div>
             <div className="text-[11px] text-[#A8A29E] truncate">KES · No Tax Billed</div>
           </div>
@@ -473,7 +473,7 @@ export default function App() {
             <p className="text-xs font-semibold text-white truncate">{currentUser.name}</p>
             <p className="text-[11px] text-[#A8A29E]">{perms.label}</p>
           </div>
-          <PWAInstallButton variant="sidebar" />
+          <AndroidSdkDownloadButton variant="sidebar" />
           <button
             type="button"
             onClick={() => {
@@ -494,7 +494,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="w-64 bg-[#161412] text-white flex flex-col h-full">
             <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between">
-              <span className="font-display font-bold text-base">Sena-Bar POS</span>
+              <span className="font-display font-bold text-base">Sena-Bar POS V1.1</span>
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
@@ -527,7 +527,7 @@ export default function App() {
               })}
             </nav>
             <div className="p-4 border-t border-white/10 space-y-2">
-              <PWAInstallButton variant="sidebar" />
+              <AndroidSdkDownloadButton variant="sidebar" />
               <button
                 type="button"
                 onClick={() => {
@@ -588,6 +588,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <AndroidSdkDownloadButton variant="header" />
             <div
               className="inline-flex items-center p-0.5 sm:p-1 bg-[#F3F0EB] rounded-lg border border-[#E6E2DC]"
               role="group"
@@ -748,7 +749,7 @@ export default function App() {
         <footer className="border-t border-[#E6E2DC] bg-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#66605A]">
           <span>Made by Poughkeepsie Limited</span>
           <span className="font-mono tabular-nums">
-            Sena-Bar POS · KES · No Taxes Billed
+            Sena-Bar POS V1.1 · KES · No Taxes Billed
           </span>
         </footer>
       </div>

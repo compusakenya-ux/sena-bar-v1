@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SenaBarPOS"
+rootProject.name = "SenaBarPOS_V1_1"
 include(":app")

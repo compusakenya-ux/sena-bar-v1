@@ -98,7 +98,7 @@ class GoogleSheetsSyncManager(
             }
 
             val summaryRows = JSONArray().apply {
-                put(JSONArray(listOf("Sena-Bar POS — Facility Summary", "")))
+                put(JSONArray(listOf("Sena-Bar POS V1.1 — Facility Summary", "")))
                 put(JSONArray(listOf("Facility Name", facility.name)))
                 put(JSONArray(listOf("Telephone", facility.telephone)))
                 put(JSONArray(listOf("Address", facility.address)))
@@ -168,7 +168,7 @@ class GoogleSheetsSyncManager(
 
     private fun createSpreadsheet(accessToken: String, facilityName: String): Pair<String, String> {
         val body = JSONObject().apply {
-            put("properties", JSONObject().put("title", "Sena-Bar POS — ${facilityName.ifBlank { "Bar Ledger" }}"))
+            put("properties", JSONObject().put("title", "Sena-Bar POS V1.1 — ${facilityName.ifBlank { "Bar Ledger" }}"))
             put(
                 "sheets",
                 JSONArray().apply {

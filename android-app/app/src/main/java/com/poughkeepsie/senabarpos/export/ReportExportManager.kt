@@ -27,7 +27,7 @@ object ReportExportManager {
         generatedBy: String
     ): File {
         val dir = File(context.cacheDir, "reports").apply { mkdirs() }
-        val file = File(dir, "sena-bar-pos-report-${dateStamp.format(Date())}.pdf")
+        val file = File(dir, "sena-bar-pos-v1.1-report-${dateStamp.format(Date())}.pdf")
         val analytics = PosLogic.computeAnalytics(transactions)
 
         val pdf = PdfDocument()
@@ -67,7 +67,7 @@ object ReportExportManager {
 
         canvas.drawText(facility.name, 32f, 36f, titlePaint)
         canvas.drawText("${facility.address}  |  Tel: ${facility.telephone}", 32f, 56f, subHeaderPaint)
-        canvas.drawText("Sena-Bar POS Sales Report  ·  All transactions in KES · NO TAXES BILLED", 32f, 74f, subHeaderPaint)
+        canvas.drawText("Sena-Bar POS V1.1 Sales Report  ·  All transactions in KES · NO TAXES BILLED", 32f, 74f, subHeaderPaint)
 
         var y = 122f
         canvas.drawText("Financial Summary (KES · Tax: KES 0)", 32f, y, bodyBold)
@@ -132,11 +132,11 @@ object ReportExportManager {
         transactions: List<TransactionEntity>
     ): File {
         val dir = File(context.cacheDir, "reports").apply { mkdirs() }
-        val file = File(dir, "sena-bar-pos-sales-${dateStamp.format(Date())}.csv")
+        val file = File(dir, "sena-bar-pos-v1.1-sales-${dateStamp.format(Date())}.csv")
         val analytics = PosLogic.computeAnalytics(transactions)
 
         val sb = StringBuilder()
-        sb.appendLine("\"Sena-Bar POS — Sales Report (KES · No Taxes Billed)\"")
+        sb.appendLine("\"Sena-Bar POS V1.1 — Sales Report (KES · No Taxes Billed)\"")
         sb.appendLine("\"Facility\",\"${escapeCsv(facility.name)}\"")
         sb.appendLine("\"Telephone\",\"${escapeCsv(facility.telephone)}\"")
         sb.appendLine("\"Address\",\"${escapeCsv(facility.address)}\"")

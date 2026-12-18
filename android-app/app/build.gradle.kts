@@ -5,21 +5,29 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Sena-Bar POS V1.1 — Native Android Gradle App
+// Explicitly built with NO Firebase SDK, NO google-services plugin, and NO PWA wrapper.
+// Offline-first Room SQLite + Direct Google Identity OAuth + Google Drive v3 / Sheets v4 REST.
+
 android {
     namespace = "com.poughkeepsie.senabarpos"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.poughkeepsie.senabarpos"
+        applicationId = "com.poughkeepsie.senabarpos.v11"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -40,6 +48,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -58,13 +67,13 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Offline-first SQLite Room database
+    // Offline-first local SQLite database via Jetpack Room (NO Firebase / Firestore)
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
-    // Google Sign-In & Drive/Sheets REST via OkHttp
+    // Direct Google Sign-In OAuth 2.0 + Google Drive v3 & Sheets v4 REST via OkHttp (NO Firebase)
     implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

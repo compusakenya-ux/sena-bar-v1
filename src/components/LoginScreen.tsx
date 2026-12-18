@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Delete, KeyRound, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import type { AppMode, FacilityConfig, StaffMember } from '../types/pos';
 import { ROLE_PERMISSIONS } from '../utils/posLogic';
-import { PWAInstallButton } from './PWAInstallButton';
+import { AndroidSdkDownloadButton } from './AndroidSdkDownloadButton';
 
 interface LoginScreenProps {
   staffList: StaffMember[];
@@ -81,7 +81,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               )}
               <div>
                 <h1 className="font-display text-2xl font-bold tracking-tight text-white">
-                  Sena-Bar POS
+                  Sena-Bar POS V1.1
                 </h1>
                 <p className="text-sm text-[#A8A29E]">
                   Kenyan Bar Point of Sale · KES · No Taxes Billed
@@ -124,7 +124,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8A29E]">
             <span>Payments: M-Pesa & Cash Only (KES)</span>
-            <PWAInstallButton variant="login" />
+            <AndroidSdkDownloadButton variant="login" />
           </div>
         </section>
 

@@ -1,4 +1,4 @@
-name: Build Native Android APK (Sena-Bar POS)
+name: Build Native Android APK (Sena-Bar POS V1.1)
 
 on:
   push:
@@ -26,18 +26,18 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Build Sena-Bar POS Debug APK
+      - name: Run Unit Tests & Build Sena-Bar POS V1.1 Debug APK
         working-directory: android-app
-        run: gradle assembleDebug --no-daemon
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
 
       - name: Prepare APK Artifact
         run: |
           mkdir -p apk-output
-          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk-output/Sena-Bar-POS-Android.apk
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk-output/Sena-Bar-POS-V1.1-Android.apk
 
       - name: Upload Downloadable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sena-Bar-POS-Android-APK
-          path: apk-output/Sena-Bar-POS-Android.apk
+          name: Sena-Bar-POS-V1.1-Android-APK
+          path: apk-output/Sena-Bar-POS-V1.1-Android.apk
           retention-days: 90
