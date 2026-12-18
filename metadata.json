@@ -1,0 +1,6 @@
+{
+  "name": "Sena-Bar POS",
+  "description": "Offline and online Kenyan bar Point of Sale system with M-Pesa and Cash checkout in KES (no tax billed), RBAC staff permissions, Google Drive/Sheets sync, and PDF/Excel sales analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
